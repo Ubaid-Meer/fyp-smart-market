@@ -11,18 +11,26 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="navbar">
-      <Link to="/" className="brand">Smart Labor Marketplace</Link>
-      <div className="nav-links">
+    <nav className="flex items-center justify-between bg-white px-6 py-3 shadow-sm">
+      <Link to="/" className="text-lg font-bold text-gray-900">
+        Smart Labor Marketplace
+      </Link>
+
+      <div className="flex items-center gap-4 text-sm">
         {user ? (
           <>
-            <Link to="/dashboard">Dashboard</Link>
-            <span className="user-tag">{user.name} ({user.role})</span>
-            <button onClick={handleLogout} className="btn btn-outline">Logout</button>
+            <Link to="/dashboard" className="hover:text-blue-600">Dashboard</Link>
+            {user.role === "worker" && (
+              <Link to="/profile" className="hover:text-blue-600">My Profile</Link>
+            )}
+            <span className="hidden text-gray-500 sm:inline">
+              {user.name} ({user.role})
+            </span>
+            <button onClick={handleLogout} className="btn-outline">Logout</button>
           </>
         ) : (
           <>
-            <Link to="/login">Login</Link>
+            <Link to="/login" className="hover:text-blue-600">Login</Link>
             <Link to="/register" className="btn">Register</Link>
           </>
         )}

@@ -7,6 +7,8 @@ const PORT=process.env.PORT||5000;
 import  connectDB  from "./config/db.js";
 import userRoutes from './routes/userRoutes.js'
 import adminRoutes from './routes/adminRoutes.js'
+import workerRoutes from './routes/workerRoutes.js'
+
 connectDB()
 const app=express()
 app.use(cors())
@@ -19,6 +21,7 @@ app.get("/",(req,res)=>{
 })
 app.use("/api/users",userRoutes)
 app.use("/api/admin",adminRoutes)
+app.use('/api/workers',workerRoutes)
 app.listen(PORT,()=>{
     console.log(`Server is Running on port :${PORT}`)
 })

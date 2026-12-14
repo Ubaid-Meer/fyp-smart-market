@@ -2,13 +2,15 @@ import { Link } from "react-router-dom";
 
 export default function Home() {
   return (
-    <div className="hero">
-      <h1>Find skilled workers near you</h1>
-      <p>
+    <div className="mx-auto max-w-3xl px-5 py-24 text-center">
+      <h1 className="mb-4 text-4xl font-bold text-gray-900 sm:text-5xl">
+        Find skilled workers near you
+      </h1>
+      <p className="mb-8 text-lg text-gray-600">
         Electricians, plumbers, carpenters, painters and more. Book trusted
         workers in minutes.
       </p>
-      <Link to="/register" className="btn">Get Started</Link>
+      <Link to="/register" className="btn px-6 py-3 text-base">Get Started</Link>
     </div>
   );
 }

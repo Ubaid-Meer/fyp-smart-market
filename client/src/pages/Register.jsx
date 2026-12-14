@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import Field from "../components/Field";
 
 export default function Register() {
   const { register } = useAuth();
@@ -34,49 +35,47 @@ export default function Register() {
   };
 
   return (
-    <div className="auth-card">
-      <h2>Create Account</h2>
-      {error && <p className="error">{error}</p>}
+    <div className="card mx-auto my-12 max-w-md">
+      <h2 className="mb-4 text-2xl font-bold">Create Account</h2>
+      {error && <p className="error-box mb-4">{error}</p>}
 
-      <form onSubmit={handleSubmit}>
-        <label>Full Name</label>
-        <input name="name" value={form.name} onChange={handleChange} required />
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <Field label="Full Name">
+          <input name="name" className="input" value={form.name}
+            onChange={handleChange} required />
+        </Field>
 
-        <label>Email</label>
-        <input type="email" name="email" value={form.email} onChange={handleChange} required />
+        <Field label="Email">
+          <input type="email" name="email" className="input" value={form.email}
+            onChange={handleChange} required />
+        </Field>
 
-        <label>Phone</label>
-        <input
-          name="phone"
-          placeholder="03001234567"
-          value={form.phone}
-          onChange={handleChange}
-          required
-        />
+        <Field label="Phone">
+          <input name="phone" placeholder="03001234567" className="input"
+            value={form.phone} onChange={handleChange} required />
+        </Field>
 
-        <label>Password</label>
-        <input
-          type="password"
-          name="password"
-          minLength={6}
-          value={form.password}
-          onChange={handleChange}
-          required
-        />
+        <Field label="Password">
+          <input type="password" name="password" minLength={6} className="input"
+            value={form.password} onChange={handleChange} required />
+        </Field>
 
-        <label>I want to</label>
-        <select name="role" value={form.role} onChange={handleChange}>
-          <option value="client">Hire workers (Client)</option>
-          <option value="worker">Offer my services (Worker)</option>
-        </select>
+        <Field label="I want to">
+          <select name="role" className="input" value={form.role}
+            onChange={handleChange}>
+            <option value="client">Hire/Need workers (Client)</option>
+            <option value="worker">Service Provider (Worker)</option>
+          </select>
+        </Field>
 
-        <button className="btn" disabled={submitting}>
+        <button className="btn w-full" disabled={submitting}>
           {submitting ? "Creating..." : "Register"}
         </button>
       </form>
 
-      <p className="switch">
-        Already have an account? <Link to="/login">Login</Link>
+      <p className="mt-4 text-center text-sm">
+        Already have an account?{" "}
+        <Link to="/login" className="text-blue-600 hover:underline">Login</Link>
       </p>
     </div>
   );

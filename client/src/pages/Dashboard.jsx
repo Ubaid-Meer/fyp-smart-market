@@ -1,19 +1,68 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import api from "../api/axios";
+import StatusBadge from "../components/StatusBadge";
 
 export default function Dashboard() {
   const { user } = useAuth();
+  const [profile, setProfile] = useState(null);
+  const [checked, setChecked] = useState(user.role !== "worker");
 
-  const messages = {
-    client: "Soon you will be able to search and book workers here.",
-    worker: "Soon you will be able to manage your profile and bookings here.",
-    admin: "Soon you will be able to manage the platform here.",
-  };
+  useEffect(() => {
+    if (user.role !== "worker") return;
+    api
+      .get("/workers/me/profile")
+      .then((res) => setProfile(res.data.profile))
+      .finally(() => setChecked(true));
+  }, [user.role]);
 
   return (
-    <div className="page">
-      <h2>Welcome, {user.name}</h2>
-      <p>Logged in as <strong>{user.role}</strong></p>
-      <p>{messages[user.role]}</p>
+    <div className="mx-auto my-10 max-w-3xl space-y-6 px-4">
+      <div className="card">
+        <h2 className="text-2xl font-bold">Welcome, {user.name}</h2>
+        <p className="mt-1 text-gray-600">
+          Logged in as <strong>{user.role}</strong>
+        </p>
+      </div>
+
+      {user.role === "client" && (
+        <div className="card text-gray-600">
+          Soon you will be able to search and book workers here.
+        </div>
+      )}
+
+      {user.role === "admin" && (
+        <div className="card text-gray-600">
+          Soon you will be able to manage the platform here.
+        </div>
+      )}
+
+      {user.role === "worker" && checked && (
+        <div className="card">
+          {!profile ? (
+            <>
+              <h3 className="mb-2 text-lg font-semibold">Complete your profile</h3>
+              <p className="mb-4 text-gray-600">
+                Clients can only find you after you add your skills and rate.
+              </p>
+              <Link to="/profile" className="btn">Create Profile</Link>
+            </>
+          ) : (
+            <>
+              <div className="mb-3 flex items-center justify-between">
+                <h3 className="text-lg font-semibold">Your profile</h3>
+                <StatusBadge status={profile.verificationStatus} />
+              </div>
+              <p className="text-gray-700">
+                {profile.category} · PKR {profile.hourlyRate}/hr ·{" "}
+                {profile.isAvailable ? "Available" : "Unavailable"}
+              </p>
+              <Link to="/profile" className="btn-outline mt-4">Edit Profile</Link>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }
