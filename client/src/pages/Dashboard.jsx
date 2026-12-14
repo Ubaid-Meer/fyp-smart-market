@@ -27,10 +27,12 @@ export default function Dashboard() {
       </div>
 
       {user.role === "client" && (
-        <div className="card text-gray-600">
-          Soon you will be able to search and book workers here.
-        </div>
-      )}
+  <div className="card">
+    <h3 className="mb-2 text-lg font-semibold">Need help with a job?</h3>
+    <p className="mb-4 text-gray-600">Search verified workers near you.</p>
+    <Link to="/workers" className="btn">Find Workers</Link>
+  </div>
+)}
 
       {user.role === "admin" && (
         <div className="card text-gray-600">

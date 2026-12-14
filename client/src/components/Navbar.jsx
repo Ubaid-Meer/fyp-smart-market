@@ -20,6 +20,7 @@ export default function Navbar() {
         {user ? (
           <>
             <Link to="/dashboard" className="hover:text-blue-600">Dashboard</Link>
+            <Link to="/workers" className="hover:text-blue-600">Find Workers</Link>
             {user.role === "worker" && (
               <Link to="/profile" className="hover:text-blue-600">My Profile</Link>
             )}

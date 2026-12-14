@@ -10,7 +10,10 @@ export default function Home() {
         Electricians, plumbers, carpenters, painters and more. Book trusted
         workers in minutes.
       </p>
-      <Link to="/register" className="btn px-6 py-3 text-base">Get Started</Link>
-    </div>
+<div className="flex justify-center gap-3">
+  <Link to="/workers" className="btn px-6 py-3 text-base">Browse Workers</Link>
+  <Link to="/register" className="btn-outline px-6 py-3 text-base">Get Started</Link>
+</div>   
+ </div>
   );
 }

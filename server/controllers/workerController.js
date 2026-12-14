@@ -58,7 +58,98 @@ export const saveMyProfile = async (req, res) => {
     res.status(500).json({ message: "Server error" });
   }
 };
+const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+// Only accept plain strings from the query (blocks NoSQL injection like ?city[$ne]=x)
+const str = (v) => (typeof v === "string" ? v.trim() : "");
+
+const SORT_OPTIONS = {
+  rating: { ratingAverage: -1, ratingCount: -1, _id: 1 },
+  price_low: { hourlyRate: 1, _id: 1 },
+  price_high: { hourlyRate: -1, _id: 1 },
+  experience: { experienceYears: -1, _id: 1 },
+  newest: { createdAt: -1, _id: 1 },
+};
+
+// GET /api/workers  (public)
+export const getWorkers = async (req, res) => {
+  try {
+    const q = str(req.query.q);
+    const category = str(req.query.category);
+    const city = str(req.query.city);
+    const area = str(req.query.area);
+    const minRate = Number(req.query.minRate);
+    const maxRate = Number(req.query.maxRate);
+    const minRating = Number(req.query.minRating);
+
+    const page = Math.max(parseInt(req.query.page) || 1, 1);
+    const limit = Math.min(Math.max(parseInt(req.query.limit) || 9, 1), 50);
+    const sort = SORT_OPTIONS[str(req.query.sort)] || SORT_OPTIONS.rating;
+
+    const match = {};
+
+    // Verified filter (rejected workers never appear)
+    match.verificationStatus =
+      req.query.verified === "true" ? "verified" : { $ne: "rejected" };
+
+    if (category) match.category = category;
+    if (city) match.city = new RegExp(`^${escapeRegex(city)}$`, "i");
+    if (area) match.area = new RegExp(escapeRegex(area), "i");
+    if (req.query.available === "true") match.isAvailable = true;
+
+    if (Number.isFinite(minRate) || Number.isFinite(maxRate)) {
+      match.hourlyRate = {};
+      if (Number.isFinite(minRate) && req.query.minRate !== "") match.hourlyRate.$gte = minRate;
+      if (Number.isFinite(maxRate) && req.query.maxRate !== "") match.hourlyRate.$lte = maxRate;
+      if (Object.keys(match.hourlyRate).length === 0) delete match.hourlyRate;
+    }
+
+    if (Number.isFinite(minRating) && req.query.minRating !== "") {
+      match.ratingAverage = { $gte: minRating };
+    }
+
+    if (q) {
+      const rx = new RegExp(escapeRegex(q), "i");
+      match.$or = [{ skills: rx }, { bio: rx }, { category: rx }];
+    }
+
+    const [result] = await WorkerProfile.aggregate([
+      { $match: match },
+      {
+        $lookup: {
+          from: "users",
+          localField: "user",
+          foreignField: "_id",
+          as: "user",
+        },
+      },
+      { $unwind: "$user" },
+      { $match: { "user.isActive": true } }, // hide deactivated accounts
+      // aggregate() ignores select:false, so remove private data manually
+      { $set: { user: { _id: "$user._id", name: "$user.name" } } },
+      { $unset: "cnic" },
+      { $sort: sort },
+      {
+        $facet: {
+          workers: [{ $skip: (page - 1) * limit }, { $limit: limit }],
+          total: [{ $count: "count" }],
+        },
+      },
+    ]);
+
+    const total = result.total[0]?.count || 0;
+
+    res.json({
+      workers: result.workers,
+      total,
+      page,
+      pages: Math.ceil(total / limit),
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
 // GET /api/workers/:id  (public)
 export const getWorkerById = async (req, res) => {
   try {
