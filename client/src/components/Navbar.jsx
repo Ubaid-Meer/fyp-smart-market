@@ -17,13 +17,20 @@ export default function Navbar() {
       </Link>
 
       <div className="flex items-center gap-4 text-sm">
+        <Link to="/workers" className="hover:text-blue-600">Find Workers</Link>
+
         {user ? (
           <>
             <Link to="/dashboard" className="hover:text-blue-600">Dashboard</Link>
-            <Link to="/workers" className="hover:text-blue-600">Find Workers</Link>
+
+            {(user.role === "client" || user.role === "worker") && (
+              <Link to="/bookings" className="hover:text-blue-600">My Bookings</Link>
+            )}
+
             {user.role === "worker" && (
               <Link to="/profile" className="hover:text-blue-600">My Profile</Link>
             )}
+
             <span className="hidden text-gray-500 sm:inline">
               {user.name} ({user.role})
             </span>

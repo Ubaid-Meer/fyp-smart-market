@@ -3,13 +3,14 @@ import { Link, useParams } from "react-router-dom";
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
 import StatusBadge from "../components/StatusBadge";
-
+import BookingForm from "../components/BookingForm";
 export default function WorkerDetail() {
   const { id } = useParams();
   const { user } = useAuth();
   const [worker, setWorker] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [showForm, setShowForm] = useState(false);
 
   useEffect(() => {
     api
@@ -18,7 +19,6 @@ export default function WorkerDetail() {
       .catch((err) => setError(err.response?.data?.message || "Could not load worker"))
       .finally(() => setLoading(false));
   }, [id]);
-
   if (loading) return <p className="mt-16 text-center text-gray-500">Loading...</p>;
 
   if (error)
@@ -94,9 +94,17 @@ export default function WorkerDetail() {
 
           {!user ? (
             <Link to="/login" className="btn">Login to book this worker</Link>
-          ) : user.role === "client" ? (
-            <button className="btn" disabled>Book Now (coming in Step 6)</button>
-          ) : (
+         ) : user.role === "client" ? (
+  !worker.isAvailable ? (
+    <p className="text-sm text-gray-500">
+      This worker is not accepting bookings right now.
+    </p>
+  ) : showForm ? (
+    <BookingForm worker={worker} onCancel={() => setShowForm(false)} />
+  ) : (
+    <button className="btn" onClick={() => setShowForm(true)}>Book Now</button>
+  )
+) : (
             <p className="text-sm text-gray-500">Only client accounts can book workers.</p>
           )}
         </div>
