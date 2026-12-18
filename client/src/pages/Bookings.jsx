@@ -4,6 +4,8 @@ import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
 import StatusBadge from "../components/StatusBadge";
 import { formatDateTime, formatTime } from "../utils/format";
+import ReviewForm from "../components/ReviewForm";
+import Stars from "../components/Stars";
 
 const TABS = [
   { key: "all", label: "All" },
@@ -41,7 +43,7 @@ export default function Bookings() {
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState("");
-
+  const [reviewingId, setReviewingId] = useState(null);
   const load = useCallback(async () => {
     try {
       const { data } = await api.get("/bookings/mine");
@@ -100,11 +102,10 @@ export default function Bookings() {
           <button
             key={t.key}
             onClick={() => setTab(t.key)}
-            className={`rounded-full px-4 py-1.5 text-sm font-medium ${
-              tab === t.key
-                ? "bg-blue-600 text-white"
-                : "bg-white text-gray-700 hover:bg-gray-50"
-            }`}
+            className={`rounded-full px-4 py-1.5 text-sm font-medium ${tab === t.key
+              ? "bg-blue-600 text-white"
+              : "bg-white text-gray-700 hover:bg-gray-50"
+              }`}
           >
             {t.label} ({counts[t.key] || 0})
           </button>
@@ -178,10 +179,31 @@ export default function Bookings() {
                   </div>
                 )}
 
-                {user.role === "client" && b.status === "pending" && (
-                  <p className="mt-3 text-xs text-gray-500">
-                    Waiting for the worker to respond. Phone numbers are shared once accepted.
-                  </p>
+                {user.role === "client" && b.status === "completed" && (
+                  <div className="mt-4 border-t border-gray-100 pt-4">
+                    {b.review ? (
+                      <div>
+                        <p className="text-xs text-gray-500">Your review</p>
+                        <Stars value={b.review.rating} />
+                        {b.review.comment && (
+                          <p className="mt-1 text-sm text-gray-700">{b.review.comment}</p>
+                        )}
+                      </div>
+                    ) : reviewingId === b._id ? (
+                      <ReviewForm
+                        bookingId={b._id}
+                        onCancel={() => setReviewingId(null)}
+                        onDone={() => {
+                          setReviewingId(null);
+                          load();
+                        }}
+                      />
+                    ) : (
+                      <button onClick={() => setReviewingId(b._id)} className="btn">
+                        Leave a review
+                      </button>
+                    )}
+                  </div>
                 )}
               </div>
             );

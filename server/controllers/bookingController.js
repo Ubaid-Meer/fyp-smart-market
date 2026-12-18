@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import Booking from "../models/Booking.js";
 import WorkerProfile from "../models/WorkerProfile.js";
+import Review from "../models/Review.js";
 
 const PKT_OFFSET = "+05:00"; // Pakistan has no daylight saving time
 const BLOCKING = ["accepted", "in_progress"]; // statuses that occupy a worker's time
@@ -160,12 +161,25 @@ export const getMyBookings = async (req, res) => {
         ? { client: req.user._id }
         : { workerUser: req.user._id };
 
-    const bookings = await Booking.find(filter)
+        const bookings = await Booking.find(filter)
       .sort({ createdAt: -1 })
       .limit(100)
       .populate(POPULATE);
 
-    res.json({ bookings: bookings.map(shape) });
+    const list = bookings.map(shape);
+
+    // Attach each booking's review (if any) so the UI knows what to show
+    const reviews = await Review.find({
+      booking: { $in: list.map((b) => b._id) },
+    }).select("booking rating comment");
+    const byBooking = new Map(reviews.map((r) => [String(r.booking), r]));
+
+    list.forEach((b) => {
+      const r = byBooking.get(String(b._id));
+      b.review = r ? { rating: r.rating, comment: r.comment } : null;
+    });
+
+    res.json({ bookings: list });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Server error" });

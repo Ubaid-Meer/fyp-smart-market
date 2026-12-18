@@ -8,6 +8,8 @@ import {
 } from "../controllers/workerController.js";
 import { protect, authorize } from "../middleware/authMiddleware.js";
 
+import { getWorkerReviews } from "../controllers/reviewController.js";
+
 const router = express.Router();
 
 // Order matters: fixed paths must come before "/:id"
@@ -21,5 +23,6 @@ router
   .put(protect, authorize("worker"), saveMyProfile);
 
 router.get("/:id", getWorkerById);
+router.get("/:id/reviews",getWorkerReviews)
 
 export default router;

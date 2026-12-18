@@ -4,6 +4,7 @@ import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
 import StatusBadge from "../components/StatusBadge";
 import BookingForm from "../components/BookingForm";
+import Reviews from "../components/Reviews";
 export default function WorkerDetail() {
   const { id } = useParams();
   const { user } = useAuth();
@@ -82,7 +83,7 @@ export default function WorkerDetail() {
             </div>
           </div>
         )}
-
+    <Reviews workerId={worker._id} />
         <div className="mt-8 border-t border-gray-100 pt-5">
           <p
             className={`mb-3 text-sm font-medium ${
