@@ -41,6 +41,7 @@ const workerProfileSchema = new mongoose.Schema(
       enum: ["unverified", "pending", "verified", "rejected"],
       default: "unverified",
     },
+        verificationNote: { type: String, trim: true, maxlength: 200 },
 
     // Filled by the reviews module later
     ratingAverage: { type: Number, default: 0 },

@@ -40,11 +40,12 @@ export const saveMyProfile = async (req, res) => {
       if (req.body[field] !== undefined) profile[field] = req.body[field];
     });
 
-    // A new or changed CNIC goes back to "pending" for admin review
+        // A new or changed CNIC (or a resubmit after rejection) goes to "pending"
     const cnic = typeof req.body.cnic === "string" ? req.body.cnic.trim() : "";
-    if (cnic && cnic !== profile.cnic) {
+    if (cnic && (cnic !== profile.cnic || profile.verificationStatus === "rejected")) {
       profile.cnic = cnic;
       profile.verificationStatus = "pending";
+      profile.verificationNote = undefined;
     }
 
     await profile.save();
@@ -127,8 +128,8 @@ export const getWorkers = async (req, res) => {
       { $match: { "user.isActive": true } }, // hide deactivated accounts
       // aggregate() ignores select:false, so remove private data manually
       { $set: { user: { _id: "$user._id", name: "$user.name" } } },
-      { $unset: "cnic" },
-      { $sort: sort },
+      { $unset: ["cnic", "verificationNote"] },
+       { $sort: sort },
       {
         $facet: {
           workers: [{ $skip: (page - 1) * limit }, { $limit: limit }],
@@ -151,18 +152,26 @@ export const getWorkers = async (req, res) => {
   }
 };
 // GET /api/workers/:id  (public)
+// GET /api/workers/:id  (public)
 export const getWorkerById = async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
       return res.status(400).json({ message: "Invalid worker id" });
     }
 
-    const profile = await WorkerProfile.findById(req.params.id).populate("user", "name");
-    if (!profile) {
+    const profile = await WorkerProfile.findById(req.params.id)
+      .select("-verificationNote")
+      .populate("user", "name isActive");
+
+    // Rejected workers and deactivated accounts are hidden from the public
+    if (!profile || !profile.user?.isActive || profile.verificationStatus === "rejected") {
       return res.status(404).json({ message: "Worker not found" });
     }
 
-    res.json({ profile });
+    const data = profile.toObject();
+    data.user = { _id: data.user._id, name: data.user.name };
+
+    res.json({ profile: data });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Server error" });

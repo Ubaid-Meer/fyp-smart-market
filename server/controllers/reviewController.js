@@ -11,7 +11,9 @@ const publicName = (name = "") => {
 };
 
 // Recalculate a worker's average from all of their reviews
-const updateWorkerRating = async (workerProfileId) => {
+// const updateWorkerRating = async (workerProfileId) => {
+export const updateWorkerRating = async (workerProfileId) => {
+
   const [stats] = await Review.aggregate([
     { $match: { workerProfile: workerProfileId } },
     { $group: { _id: null, avg: { $avg: "$rating" }, count: { $sum: 1 } } },

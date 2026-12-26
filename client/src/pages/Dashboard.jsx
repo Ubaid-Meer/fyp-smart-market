@@ -34,11 +34,15 @@ export default function Dashboard() {
   </div>
 )}
 
-      {user.role === "admin" && (
-        <div className="card text-gray-600">
-          Soon you will be able to manage the platform here.
-        </div>
-      )}
+     {user.role === "admin" && (
+  <div className="card">
+    <h3 className="mb-2 text-lg font-semibold">Platform management</h3>
+    <p className="mb-4 text-gray-600">
+      Verify workers, manage users, and moderate reviews.
+    </p>
+    <Link to="/admin" className="btn">Open Admin Panel</Link>
+  </div>
+)}
 
       {user.role === "worker" && checked && (
         <div className="card">

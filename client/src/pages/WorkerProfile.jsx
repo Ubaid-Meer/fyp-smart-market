@@ -23,7 +23,7 @@ export default function WorkerProfile() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-
+  const [note,setNote]=useState("")
   useEffect(() => {
     Promise.all([api.get("/workers/categories"), api.get("/workers/me/profile")])
       .then(([catRes, profRes]) => {
@@ -42,6 +42,7 @@ export default function WorkerProfile() {
             isAvailable: p.isAvailable,
           });
           setStatus(p.verificationStatus);
+          setNote(p.verificationNote || "")
         }
       })
       .catch(() => setError("Could not load your profile"))
@@ -74,6 +75,7 @@ export default function WorkerProfile() {
 
       const { data } = await api.put("/workers/me/profile", payload);
       setStatus(data.profile.verificationStatus);
+      setNote(data.profile.verificationNote || "");
       setSuccess("Profile saved successfully");
     } catch (err) {
       setError(err.response?.data?.message || "Something went wrong");
@@ -81,7 +83,12 @@ export default function WorkerProfile() {
       setSaving(false);
     }
   };
-
+  {status === "rejected" && (
+  <p className="error-box mb-4">
+    Your verification was rejected{note ? `: ${note}` : "."} Correct your details
+    and save the profile to resubmit it for review.
+  </p>
+)}
   if (loading) return <p className="mt-16 text-center text-gray-500">Loading...</p>;
 
   return (

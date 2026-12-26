@@ -17,24 +17,26 @@ export default function Navbar() {
       </Link>
 
       <div className="flex items-center gap-4 text-sm">
-        <Link to="/workers" className="hover:text-blue-600">Find Workers</Link>
+        <Link to="/workers" className="hover:text-blue-600 font-bold">Find Workers</Link>
 
         {user ? (
           <>
-            <Link to="/dashboard" className="hover:text-blue-600">Dashboard</Link>
+            <Link to="/dashboard" className="hover:text-blue-600 font-bold">Dashboard</Link>
 
             {(user.role === "client" || user.role === "worker") && (
-              <Link to="/bookings" className="hover:text-blue-600">My Bookings</Link>
+              <Link to="/bookings" className="hover:text-blue-600 font-bold">My Bookings</Link>
             )}
 
             {user.role === "worker" && (
-              <Link to="/profile" className="hover:text-blue-600">My Profile</Link>
+              <Link to="/profile" className="hover:text-blue-600 font-bold">My Profile</Link>
             )}
-
+            {user.role === "admin" && (
+  <Link to="/admin" className="hover:text-blue-600">Admin Panel</Link>
+)}
             <span className="hidden text-gray-500 sm:inline">
               {user.name} ({user.role})
             </span>
-            <button onClick={handleLogout} className="btn-outline">Logout</button>
+            <button onClick={handleLogout} className="btn-outline font-semibold  ">Logout</button>
           </>
         ) : (
           <>

@@ -9,6 +9,13 @@ import WorkerProfile from "./pages/WorkerProfile";
 import Workers from "./pages/Workers";
 import WorkerDetail from "./pages/WorkerDetail";
 import Bookings from "./pages/Bookings";
+import AdminLayout from "./pages/admin/AdminLayout";
+import AdminOverview from "./pages/admin/AdminOverview";
+import AdminVerifications from "./pages/admin/AdminVerifications";
+import AdminUsers from "./pages/admin/AdminUsers";
+import AdminBookings from "./pages/admin/AdminBookings";
+import AdminReviews from "./pages/admin/AdminReviews";
+
 export default function App() {
   return (
     <>
@@ -17,6 +24,9 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/workers" element={<Workers />} />
+        <Route path="/workers/:id" element={<WorkerDetail />} />
+
         <Route
           path="/dashboard"
           element={
@@ -34,15 +44,28 @@ export default function App() {
           }
         />
         <Route
-    path="/bookings"
-    element={
-    <ProtectedRoute roles={["client", "worker"]}>
-      <Bookings />
-    </ProtectedRoute>
-  }
-  />
-        <Route path="/workers" element={<Workers />} />
-        <Route path="/workers/:id" element={<WorkerDetail />} />
+          path="/bookings"
+          element={
+            <ProtectedRoute roles={["client", "worker"]}>
+              <Bookings />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute roles={["admin"]}>
+              <AdminLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<AdminOverview />} />
+          <Route path="verifications" element={<AdminVerifications />} />
+          <Route path="users" element={<AdminUsers />} />
+          <Route path="bookings" element={<AdminBookings />} />
+          <Route path="reviews" element={<AdminReviews />} />
+        </Route>
       </Routes>
     </>
   );
