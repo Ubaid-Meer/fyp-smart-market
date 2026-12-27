@@ -6,7 +6,7 @@ import StatusBadge from "../components/StatusBadge";
 import { formatDateTime, formatTime } from "../utils/format";
 import ReviewForm from "../components/ReviewForm";
 import Stars from "../components/Stars";
-
+import { useNavigate } from "react-router-dom";
 const TABS = [
   { key: "all", label: "All" },
   { key: "pending", label: "Pending" },
@@ -16,7 +16,6 @@ const TABS = [
   { key: "cancelled", label: "Cancelled" },
   { key: "rejected", label: "Rejected" },
 ];
-
 // Buttons each role sees for each booking status
 const ACTIONS = {
   client: {
@@ -44,6 +43,8 @@ export default function Bookings() {
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState("");
   const [reviewingId, setReviewingId] = useState(null);
+  const navigate = useNavigate();
+
   const load = useCallback(async () => {
     try {
       const { data } = await api.get("/bookings/mine");
@@ -114,6 +115,16 @@ export default function Bookings() {
 
       {visible.length === 0 ? (
         <div className="card py-12 text-center text-gray-600">
+          {user.role === "client" && ["accepted", "in_progress"].includes(b.status) && (
+  <div className="mt-4">
+    <button
+      className="btn"
+      onClick={() => navigate("/payment", { state: { booking: b } })}
+    >
+      Pay now
+    </button>
+  </div>
+)}
           {bookings.length === 0 ? (
             user.role === "client" ? (
               <>

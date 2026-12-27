@@ -15,7 +15,8 @@ import AdminVerifications from "./pages/admin/AdminVerifications";
 import AdminUsers from "./pages/admin/AdminUsers";
 import AdminBookings from "./pages/admin/AdminBookings";
 import AdminReviews from "./pages/admin/AdminReviews";
-
+import VerifyOtp from "./pages/VerifyOtp";
+import Payment from "./pages/Payment";
 export default function App() {
   return (
     <>
@@ -24,6 +25,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/verify-otp" element={<VerifyOtp />} />
         <Route path="/workers" element={<Workers />} />
         <Route path="/workers/:id" element={<WorkerDetail />} />
 
@@ -51,7 +53,14 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="/payment"
+          element={
 
+            <Payment />
+
+          }
+        />
         <Route
           path="/admin"
           element={
